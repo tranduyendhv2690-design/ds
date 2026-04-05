@@ -1,0 +1,232 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, RefreshCw, ArrowRight, HelpCircle, AlertCircle } from 'lucide-react';
+
+const quizQuestions = [
+  {
+    questionText: "A rainbow usually appears after it snows.",
+    isTrue: false,
+    explanation: "False. According to the book, a rainbow usually appears after it rains."
+  },
+  {
+    questionText: "A rainbow forms when sunlight meets water droplets.",
+    isTrue: true,
+    explanation: "True. A rainbow forms when sunlight hits water droplets in the air."
+  },
+  {
+    questionText: "The bending and separating of light in a water droplet is called Refraction.",
+    isTrue: true,
+    explanation: "True. When light hits a water droplet, it bends and separates. We call this Refraction."
+  },
+  {
+    questionText: "Sunlight looks white but it hides many colors inside.",
+    isTrue: true,
+    explanation: "True. Sunlight looks white, but it hides many colors inside (7 colors)."
+  },
+  {
+    questionText: "To see a rainbow in the sky, the Sun must be in front of you.",
+    isTrue: false,
+    explanation: "False. The book clearly states the Sun must be BEHIND you, and you must look in the opposite direction."
+  },
+  {
+    questionText: "A rainbow always has the shape of a full circle.",
+    isTrue: false,
+    explanation: "False. A rainbow usually has the shape of a semicircle. A full circle rainbow is rare."
+  },
+  {
+    questionText: "You can see rainbows near waterfalls or in your garden hose.",
+    isTrue: true,
+    explanation: "True. Rainbows are not just in the sky. You can see them near waterfalls or in your garden hose."
+  },
+  {
+    questionText: "A rainbow has 10 colors.",
+    isTrue: false,
+    explanation: "False. A rainbow has 7 colors (Red, Orange, Yellow, Green, Blue, Indigo, Violet)."
+  },
+  {
+    questionText: "In a double rainbow, the colors of the second rainbow are in reverse order.",
+    isTrue: true,
+    explanation: "True. In a double rainbow, the second one is special because the colors are in reverse order."
+  },
+  {
+    questionText: "Red is on the outside of the rainbow because it has short waves.",
+    isTrue: false,
+    explanation: "False. Red is on the outside because it has long waves. Violet is on the inside because it has short waves."
+  }
+];
+
+export default function App() {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showScore, setShowScore] = useState(false);
+  
+  // Trạng thái cho câu hỏi hiện tại
+  const [selectedAnswer, setSelectedAnswer] = useState(null); // true, false hoặc null
+  const [isCorrect, setIsCorrect] = useState(null); // true, false hoặc null
+
+  const handleAnswerClick = (answer) => {
+    // Ngăn chặn việc chọn lại nếu đã chọn rồi
+    if (selectedAnswer !== null) return;
+
+    const correct = answer === quizQuestions[currentQuestionIndex].isTrue;
+    setSelectedAnswer(answer);
+    setIsCorrect(correct);
+
+    if (correct) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    const nextQuestion = currentQuestionIndex + 1;
+    if (nextQuestion < quizQuestions.length) {
+      setCurrentQuestionIndex(nextQuestion);
+      // Reset trạng thái cho câu hỏi mới
+      setSelectedAnswer(null);
+      setIsCorrect(null);
+    } else {
+      setShowScore(true);
+    }
+  };
+
+  const restartGame = () => {
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setShowScore(false);
+    setSelectedAnswer(null);
+    setIsCorrect(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans text-slate-800">
+      <div className="max-w-2xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+        
+        {/* Header */}
+        <div className="bg-indigo-600 p-6 text-white text-center relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none flex justify-center items-center">
+            <HelpCircle size={120} />
+          </div>
+          <h1 className="text-3xl font-bold relative z-10">True / False Challenge</h1>
+          <p className="text-indigo-100 mt-2 relative z-10">Test your knowledge</p>
+        </div>
+
+        <div className="p-6 md:p-8">
+          {showScore ? (
+            // --- RESULT SCREEN ---
+            <div className="text-center animate-fade-in">
+              <div className="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <CheckCircle2 size={48} />
+              </div>
+              <h2 className="text-3xl font-bold mb-2">Completed!</h2>
+              <p className="text-xl text-slate-600 mb-8">
+                You answered <span className="font-bold text-indigo-600 text-2xl mx-1">{score}</span> out of <span className="font-bold text-slate-800 text-2xl mx-1">{quizQuestions.length}</span> questions correctly.
+              </p>
+              
+              <div className="w-full bg-slate-100 rounded-full h-4 mb-8">
+                <div 
+                  className={`h-4 rounded-full transition-all duration-1000 ease-out ${score / quizQuestions.length > 0.5 ? 'bg-green-500' : 'bg-yellow-500'}`}
+                  style={{ width: `${(score / quizQuestions.length) * 100}%` }}
+                ></div>
+              </div>
+
+              <button
+                onClick={restartGame}
+                className="flex items-center justify-center mx-auto space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl transition-colors duration-200"
+              >
+                <RefreshCw size={20} />
+                <span>Play Again</span>
+              </button>
+            </div>
+          ) : (
+            // --- QUESTION SCREEN ---
+            <div className="animate-fade-in">
+              {/* Progress */}
+              <div className="flex justify-between items-center mb-6 text-sm font-medium text-slate-500">
+                <span>Question {currentQuestionIndex + 1} / {quizQuestions.length}</span>
+                <span>Score: {score}</span>
+              </div>
+              
+              {/* Question Text */}
+              <div className="min-h-[120px] flex items-center justify-center mb-8">
+                <h2 className="text-2xl md:text-3xl font-bold text-center leading-relaxed">
+                  "{quizQuestions[currentQuestionIndex].questionText}"
+                </h2>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <button
+                  onClick={() => handleAnswerClick(true)}
+                  disabled={selectedAnswer !== null}
+                  className={`relative flex items-center justify-center py-4 px-6 rounded-2xl font-bold text-xl transition-all duration-200 border-2 
+                    ${selectedAnswer === null 
+                      ? 'bg-white border-green-500 text-green-600 hover:bg-green-50' 
+                      : selectedAnswer === true 
+                        ? (isCorrect ? 'bg-green-500 border-green-500 text-white' : 'bg-red-500 border-red-500 text-white')
+                        : 'bg-slate-50 border-slate-200 text-slate-400 opacity-50 cursor-not-allowed'
+                    }`}
+                >
+                  <CheckCircle2 className="mr-2" size={24} />
+                  TRUE
+                </button>
+                
+                <button
+                  onClick={() => handleAnswerClick(false)}
+                  disabled={selectedAnswer !== null}
+                  className={`relative flex items-center justify-center py-4 px-6 rounded-2xl font-bold text-xl transition-all duration-200 border-2 
+                    ${selectedAnswer === null 
+                      ? 'bg-white border-red-500 text-red-600 hover:bg-red-50' 
+                      : selectedAnswer === false 
+                        ? (isCorrect ? 'bg-green-500 border-green-500 text-white' : 'bg-red-500 border-red-500 text-white')
+                        : 'bg-slate-50 border-slate-200 text-slate-400 opacity-50 cursor-not-allowed'
+                    }`}
+                >
+                  <XCircle className="mr-2" size={24} />
+                  FALSE
+                </button>
+              </div>
+
+              {/* Feedback & Explanation */}
+              {selectedAnswer !== null && (
+                <div className={`mt-6 p-5 rounded-2xl animate-fade-in ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                  <div className="flex items-start">
+                    <div className={`mt-1 mr-3 ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+                      {isCorrect ? <CheckCircle2 size={24} /> : <AlertCircle size={24} />}
+                    </div>
+                    <div>
+                      <h3 className={`text-lg font-bold mb-1 ${isCorrect ? 'text-green-800' : 'text-red-800'}`}>
+                        {isCorrect ? 'Correct!' : 'Oops, incorrect!'}
+                      </h3>
+                      <p className="text-slate-700 leading-relaxed">
+                        {quizQuestions[currentQuestionIndex].explanation}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-5 flex justify-end">
+                    <button
+                      onClick={handleNextQuestion}
+                      className="flex items-center space-x-2 bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 px-6 rounded-xl transition-colors duration-200"
+                    >
+                      <span>{currentQuestionIndex === quizQuestions.length - 1 ? 'View Results' : 'Next'}</span>
+                      <ArrowRight size={18} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+          animation: fadeIn 0.4s ease-out forwards;
+        }
+      `}} />
+    </div>
+  );
+}
